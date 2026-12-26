@@ -158,7 +158,7 @@ class StripeClient(object):
         client_id: Optional[str] = None,
         verify_ssl_certs: bool = True,
         proxy: Optional[str] = None,
-        max_network_retries: Optional[int] = None,
+        max_network_retries: Optional[int] = 2,
         http_client: Optional["HTTPClient"] = None,
     ):
         # The types forbid this, but let's give users without types a friendly error.
