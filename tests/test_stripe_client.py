@@ -388,6 +388,24 @@ class TestStripeClient(object):
             max_network_retries=2,
         )
 
+    @pytest.mark.parametrize(
+        "options, expected", [({}, 2), ({"max_network_retries": 0}, 0)]
+    )
+    def test_client_retry_default_and_opt_out(self, mocker, options, expected):
+        http_client = new_default_http_client()
+        client = stripe.StripeClient(
+            "sk_test_123", http_client=http_client, **options
+        )
+        request = mocker.patch.object(
+            http_client,
+            "request",
+            return_value=(b'{"error":{"message":"transient"}}', 503, {}),
+        )
+        mocker.patch("time.sleep")
+        with pytest.raises(stripe.APIError):
+            client.v1.customers.retrieve("cus_123")
+        assert request.call_count == 1 + expected
+
     def test_respects_max_network_retries_in_client_options(
         self, http_client_mock
     ):
